@@ -30,19 +30,19 @@ type NavProps = {
 const variants = {
   visible: (i: number) => ({
     opacity: 1,
+    y: 0,
     transition: {
-      delay: i * 0.12,
+      delay: i * 0.08,
     },
   }),
-  hidden: { opacity: 0 },
+  hidden: { opacity: 0, y: -6 },
 };
 
 const navLinks = [
-  { href: "#home", text: "Home" },
   { href: "#about", text: "About" },
   { href: "#projects", text: "Projects" },
+  { href: "#experiences", text: "Experiences" },
   { href: "#services", text: "Services" },
-  { href: "#contact", text: "Contact" },
 ];
 
 function handleClick(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) {
@@ -65,11 +65,7 @@ function NavItem(props: NavProps) {
       animate="visible"
       exit="hidden"
     >
-      <a
-        href={props.href}
-        onClick={handleClick}
-        className={cn(props.i === 0 && "nav-active", "nav-link")}
-      >
+      <a href={props.href} onClick={handleClick} className="nav-link">
         {props.text}
       </a>
     </motion.li>
@@ -80,26 +76,24 @@ export default function Container(props: ContainerProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   const { children, ...customMeta } = props;
   const router = useRouter();
   const meta = {
     title: "Muhammad Haikal Budi Kusnan",
-    description: `Full-stack website developer and TypeScript enthusiast.`,
+    description: `Computer Engineering Student, Software Developer & 3D Web Enthusiast.`,
     image: "/assets/logo.webp",
     type: "website",
     ...customMeta,
   };
 
-  // handle scroll
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
+      setIsScrolled(window.scrollY > 12);
     };
 
-    window.addEventListener("scroll", handleScroll);
-
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
@@ -107,7 +101,7 @@ export default function Container(props: ContainerProps) {
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("portfolio-theme");
-    const initialTheme = savedTheme === "light" ? "light" : "dark";
+    const initialTheme = savedTheme === "dark" ? "dark" : "light";
     setTheme(initialTheme);
     document.documentElement.dataset.theme = initialTheme;
   }, []);
@@ -119,13 +113,13 @@ export default function Container(props: ContainerProps) {
     window.localStorage.setItem("portfolio-theme", nextTheme);
   };
 
-  // preloader effect
   useEffect(() => {
-    setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setIsLoading(false);
       document.body.style.cursor = "default";
       window.scrollTo(0, 0);
-    }, 2000);
+    }, 1300);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -135,7 +129,7 @@ export default function Container(props: ContainerProps) {
         <meta name="robots" content="follow, index" />
         <meta
           name="theme-color"
-          content={theme === "dark" ? "#0b0b13" : "#f8fafc"}
+          content={theme === "dark" ? "#090a15" : "#f5f7ff"}
         />
         <meta content={meta.description} name="description" />
         <meta
@@ -159,114 +153,132 @@ export default function Container(props: ContainerProps) {
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icon-192x192.png" />
       </Head>
-      <nav
+
+      <header
         className={cn(
-          styles.nav,
+          "fixed inset-x-0 top-0 z-40 transition-all duration-300",
           isScrolled
-            ? "bg-gradient-to-br from-background to-transparent shadow-md backdrop-blur transition"
-            : "bg-transparent",
+            ? "border-b border-border/60 bg-background/75 py-3 shadow-sm backdrop-blur-xl"
+            : "bg-transparent py-5",
         )}
       >
-        <div className="absolute inset-y-0 right-4 flex items-center gap-2 sm:hidden">
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className={cn(
-              styles.burger,
-              "inline-flex transform items-center justify-center rounded-md p-2 transition-all duration-300 focus:outline-none",
-            )}
-            aria-controls="mobile-menu"
-            aria-expanded={isOpen}
-          >
-            <span className="sr-only">
-              {isOpen ? "Close main menu" : "Open main menu"}
+        <nav className="container mx-auto flex items-center justify-between">
+          <Link href="/" className="group inline-flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-sm font-bold text-white shadow-[0_8px_20px_rgba(37,99,235,0.35)] transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+              H
             </span>
-            <MenuIcon data-hide={isOpen} />
-            <CrossIcon data-hide={!isOpen} />
-          </button>
-        </div>
-        <Link href="/">
-          <span className="text-lg font-semibold">Haikal</span>
-        </Link>
+            <span className="clash-grotesk text-lg font-semibold tracking-tight text-foreground">
+              Haikal
+            </span>
+          </Link>
 
-        {/* Desktop menu */}
-        <ul className={styles["desktop-nav"]}>
-          {navLinks.map((link, i) => (
-            <NavItem
-              key={link.href}
-              href={link.href}
-              text={link.text}
-              i={i}
-              className="text-base"
-            />
-          ))}
-        </ul>
-        <div className="hidden sm:block">
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-        </div>
+          {/* Desktop menu */}
+          <ul className="hidden items-center gap-7 md:flex">
+            {navLinks.map((link, i) => (
+              <NavItem
+                key={link.href}
+                href={link.href}
+                text={link.text}
+                i={i}
+              />
+            ))}
+          </ul>
 
-        {/* Mobile menu */}
+          {/* Right actions */}
+          <div className="hidden items-center gap-2.5 sm:flex">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            <a
+              href="#contact"
+              onClick={handleClick}
+              className="clash-grotesk inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-[0_10px_25px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/90"
+            >
+              Contact Me
+            </a>
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex items-center gap-2 sm:hidden">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className={cn(
+                styles.burger,
+                "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background/80 p-2 backdrop-blur-md focus:outline-none",
+              )}
+              aria-controls="mobile-menu"
+              aria-expanded={isOpen}
+            >
+              <span className="sr-only">
+                {isOpen ? "Close main menu" : "Open main menu"}
+              </span>
+              <MenuIcon data-hide={isOpen} />
+              <CrossIcon data-hide={!isOpen} />
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobile drawer */}
         <AnimatePresence key="menu">
           {isOpen && (
             <motion.div
-              className="fixed right-0 top-0 z-40 flex h-screen w-full flex-col justify-start overflow-y-hidden bg-background"
+              className="fixed inset-0 z-50 flex h-screen w-full flex-col justify-between bg-background/95 backdrop-blur-xl sm:hidden"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ duration: 1, type: "spring", bounce: 0.25 }}
+              transition={{ duration: 0.45, type: "spring", bounce: 0.15 }}
             >
-              {/* Expandable menu */}
-              <div className="flex h-20 max-h-20 min-h-[60px] w-full items-center justify-between border-b pl-[22px] pr-1">
-                <span className="text-base font-medium lowercase">Menu</span>
+              <div className="flex h-20 w-full items-center justify-between border-b px-5">
+                <span className="clash-grotesk text-base font-semibold">
+                  Menu
+                </span>
                 <div className="flex items-center gap-2">
                   <ThemeToggle theme={theme} onToggle={toggleTheme} />
                   <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className={styles.burger}
-                    aria-controls="mobile-menu"
-                    aria-expanded={isOpen}
+                    onClick={() => setIsOpen(false)}
+                    className="relative grid h-10 w-10 place-items-center rounded-xl border border-border"
+                    aria-label="Close main menu"
                   >
-                    <span className="sr-only">Close main menu</span>
-                    <CrossIcon data-hide={!isOpen} />
+                    <CrossIcon data-hide={false} />
                   </button>
                 </div>
               </div>
-              <div className="flex h-full flex-col items-start justify-between overflow-y-auto">
-                {/* Links */}
-                <ul className="flex min-h-fit w-full flex-col items-start space-y-6 px-[22px] py-[58px]">
-                  {navLinks.map((link, i) => (
-                    <button key={link.href} onClick={() => setIsOpen(false)}>
-                      <NavItem
-                        href={link.href}
-                        text={link.text}
-                        i={i}
-                        className="text-xl"
-                      />
-                    </button>
-                  ))}
-                </ul>
 
-                {/* Footer */}
-                <div className="flex min-h-fit w-full flex-col space-y-8 px-[22px] py-10">
-                  <span className="text-sm text-muted-foreground">
-                    © {new Date().getFullYear()} Haikal. All rights reserved.
-                  </span>
-                </div>
+              <ul className="flex flex-col space-y-6 px-6 py-10">
+                {navLinks.map((link, i) => (
+                  <li key={link.href} onClick={() => setIsOpen(false)}>
+                    <NavItem
+                      href={link.href}
+                      text={link.text}
+                      i={i}
+                      className="text-2xl"
+                    />
+                  </li>
+                ))}
+                <li onClick={() => setIsOpen(false)}>
+                  <a
+                    href="#contact"
+                    onClick={handleClick}
+                    className="clash-grotesk inline-flex rounded-full bg-primary px-6 py-3 text-base font-medium text-primary-foreground shadow-lg"
+                  >
+                    Contact Me
+                  </a>
+                </li>
+              </ul>
+
+              <div className="border-t px-6 py-6 text-sm text-muted-foreground">
+                © {new Date().getFullYear()} Muhammad Haikal Budi Kusnan.
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
         <style jsx global>{`
           html,
           body {
             overflow-y: ${isOpen ? "hidden" : "initial"};
-            scrollbar-width: ${isOpen ? "none" : "unset"};
-            -ms-overflow-style: ${isOpen ? "none" : "unset"};
-            touch-action: ${isOpen ? "none" : "unset"};
-            -ms-touch-action: ${isOpen ? "none" : "unset"};
           }
         `}</style>
-      </nav>
+      </header>
 
       {/* Preloader */}
       <AnimatePresence mode="wait">
@@ -296,7 +308,7 @@ function ThemeToggle({
       onClick={onToggle}
       aria-label={`Switch to ${nextTheme} mode`}
       title={`Switch to ${nextTheme} mode`}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/80 text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card/80 text-foreground shadow-sm backdrop-blur-md transition hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Icon className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -307,7 +319,7 @@ function MenuIcon(props: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      className="absolute h-5 w-5 text-foreground"
+      className="h-5 w-5 text-foreground"
       width="20"
       height="20"
       viewBox="0 0 20 20"
@@ -315,25 +327,22 @@ function MenuIcon(props: IconProps) {
       {...props}
     >
       <path
-        d="M2.5 2.5H17.5"
+        d="M2.5 5H17.5"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
       <path
-        d="M2.5 7.5H17.5"
+        d="M2.5 10H17.5"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
       <path
-        d="M2.5 12.5H17.5"
+        d="M2.5 15H17.5"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );
@@ -342,16 +351,15 @@ function MenuIcon(props: IconProps) {
 function CrossIcon(props: IconProps) {
   return (
     <svg
-      className="absolute h-5 w-5 text-foreground"
+      className="h-5 w-5 text-foreground"
       viewBox="0 0 24 24"
       width="24"
       height="24"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
       fill="none"
-      shapeRendering="geometricPrecision"
       {...props}
     >
       <path d="M18 6L6 18" />

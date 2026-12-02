@@ -1,18 +1,12 @@
 import Link from "next/link";
-import {
-  ArrowUp,
-  Github,
-  Instagram,
-  Linkedin,
-  Monitor,
-} from "lucide-react";
+import { ArrowUp, Github, Instagram, Linkedin } from "lucide-react";
 
 const navigation = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Project", href: "#projects" },
-  { label: "Experience", href: "#experiences" },
-  { label: "Interest", href: "#services" },
+  { label: "Projects", href: "#projects" },
+  { label: "Experiences", href: "#experiences" },
+  { label: "Services", href: "#services" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -36,38 +30,40 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-border/70 bg-card/30">
-      <div className="container mx-auto grid gap-12 py-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.7fr)] md:py-16">
+    <footer className="relative mt-16 w-full overflow-hidden border-t border-white/15 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-700 text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl"
+      />
+      <div className="container relative mx-auto grid gap-10 py-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)] md:py-14">
         <div className="max-w-md">
           <a href="#home" className="inline-flex items-center gap-3">
-            <Monitor
-              className="h-7 w-7 text-primary"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-            <span className="text-xl font-semibold tracking-tight text-foreground">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-base font-bold text-indigo-700 shadow-lg">
+              H
+            </span>
+            <span className="clash-grotesk text-xl font-semibold tracking-tight">
               Muhammad Haikal
             </span>
           </a>
-          <p className="mt-5 inline-flex rounded-md border border-border bg-background/70 px-3 py-2 font-mono text-xs font-medium tracking-[0.16em] text-primary">
-            COMPUTER ENGINEERING
+          <p className="mt-4 inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-xs font-medium tracking-[0.14em] text-white/90">
+            COMPUTER ENGINEERING · UNDIP
           </p>
-          <p className="mt-5 leading-relaxed text-muted-foreground">
-            Exploring software development, computer networks, and technology.
-            Always learning and building with curiosity.
+          <p className="mt-4 text-sm leading-relaxed text-white/80">
+            Exploring software development, computer networks, robotics, and
+            interactive 3D web experiences.
           </p>
         </div>
 
         <nav aria-label="Footer navigation">
-          <h2 className="mb-5 font-mono text-sm font-medium tracking-[0.16em] text-muted-foreground">
+          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.16em] text-white/70">
             EXPLORE
           </h2>
-          <ul className="grid grid-cols-2 gap-x-10 gap-y-4">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {navigation.map((item) => (
               <li key={item.label}>
                 <a
                   href={item.href}
-                  className="text-foreground/80 transition-colors hover:text-primary"
+                  className="text-white/85 transition-colors hover:text-white"
                 >
                   {item.label}
                 </a>
@@ -77,17 +73,17 @@ export default function Footer() {
         </nav>
 
         <div>
-          <h2 className="mb-5 font-mono text-sm font-medium tracking-[0.16em] text-muted-foreground">
+          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.16em] text-white/70">
             CONNECT
           </h2>
-          <ul className="space-y-4">
+          <ul className="space-y-3 text-sm">
             {socialLinks.map(({ label, href, icon: Icon }) => (
               <li key={label}>
                 <Link
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
+                  className="inline-flex items-center gap-2 text-white/85 transition-colors hover:text-white"
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {label}
@@ -98,18 +94,34 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="container relative mx-auto flex min-h-20 items-center justify-center border-t border-border/70 py-5 text-center">
-        <p className="text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Muhammad Haikal Budi Kusnan. All rights
-          reserved.
-        </p>
-        <a
-          href="#home"
-          aria-label="Back to top"
-          className="absolute right-0 grid h-12 w-12 place-items-center rounded-full border border-border bg-background/70 text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-        >
-          <ArrowUp className="h-5 w-5" aria-hidden="true" />
-        </a>
+      <div className="border-t border-white/15">
+        <div className="container relative mx-auto flex flex-col items-center justify-between gap-4 py-5 sm:flex-row">
+          <p className="text-xs text-white/80">
+            © {new Date().getFullYear()} Muhammad Haikal Budi Kusnan. All rights
+            reserved.
+          </p>
+          <div className="flex items-center gap-3">
+            {socialLinks.map(({ label, href, icon: Icon }) => (
+              <Link
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-indigo-700"
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ))}
+            <a
+              href="#home"
+              aria-label="Back to top"
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-indigo-700 shadow-md transition hover:-translate-y-0.5"
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );
